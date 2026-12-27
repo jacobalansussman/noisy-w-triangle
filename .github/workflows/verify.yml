@@ -1,0 +1,92 @@
+name: Verify the noisy W results
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.lean'
+      - 'lean-toolchain'
+      - 'lake*'
+      - 'comparator.json'
+      - 'replay/Check.lean'
+      - 'certificate/**'
+      - 'prove2me/**/*.lean'
+      - 'prove2me/lean-toolchain'
+      - '.github/workflows/verify.yml'
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["4.37.1", "4.33.1"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          v=${{ matrix.version }}
+          mkdir -p "$RUNNER_TEMP/lean"
+          curl --retry 3 -fsSL "https://github.com/leanprover/lean4/releases/download/v$v/lean-$v-linux.tar.zst" | tar -C "$RUNNER_TEMP/lean" -I zstd -xf - --strip-components=1
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Test Prove2Me statements and standalone solutions
+        if: matrix.version == '4.33.1'
+        working-directory: prove2me
+        run: |
+          lean --version
+          for f in Theorems/*.lean Solutions/*.lean; do
+            echo "$f"
+            lean "$f" || exit 1
+          done
+      - name: Run sandboxed Comparator on the clean project
+        if: matrix.version == '4.37.1'
+        run: |
+          set -eo pipefail
+          which bwrap || (sudo apt-get update -qq && sudo apt-get install -y bubblewrap)
+          lean --version
+          lake comparator --paranoid --json | tee "$RUNNER_TEMP/comparator-report.json"
+          python3 - "$RUNNER_TEMP/comparator-report.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          assert r['sandboxed'] and r['judgement']=='accepted'
+          assert len(r['report']['kernel_reports']) >= 6
+          assert all(v['judgement']=='success' for v in r['report']['kernel_reports'].values())
+          PY
+      - name: Check axioms and declarations
+        if: always() && matrix.version == '4.37.1'
+        run: |
+          lake build
+          lake env lean Audit.lean
+          lake env leanchecker Solution
+      - name: Recompute both score maxima in compiled Lean
+        if: always() && matrix.version == '4.37.1'
+        working-directory: replay
+        run: |
+          xz -dc ../certificate/W.bin.xz > W.bin
+          lean -c Check.c Check.lean
+          leanc -O3 -o Check Check.c
+          ./Check W.bin
+  certificate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Reproduce both C++ and Python enumerations
+        working-directory: certificate
+        run: |
+          set -eo pipefail
+          python3 -m pip install --quiet numpy
+          xz -dk W.bin.xz
+          python3 retest.py W.bin 0.6164934 limit.bin
+          grep -E '^[0-9a-f]{64}  ' checks.txt | sha256sum -c -
+          c++ -std=c++17 -O3 -fsanitize=undefined -fno-sanitize-recover=all verify.cpp -o verify
+          ./verify W.bin
+          ./verify limit.bin
+          python3 audit.py W.bin
+          python3 audit.py limit.bin
+          python3 equality.py

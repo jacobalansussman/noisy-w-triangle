@@ -1,0 +1,11 @@
+.lake/
+__pycache__/
+*.olean
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.bin
+certificate/verify
+replay/Check
+replay/Check.c
