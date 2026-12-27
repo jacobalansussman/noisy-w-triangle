@@ -1,8 +1,15 @@
 # Pinned conditional squares and equality constraints for triangle inflation
 
-**License decision pending.** The Apache-2.0 text and metadata are proposed only. No license is granted by this draft. To complete the registration snapshot after approval, rename LICENSE.proposed to LICENSE, remove this paragraph and the metadata draft comment, and pin the resulting commit.
+**Author and responsible maintainer**  
+Jacob Sussman
 
-This Lean 4.37.1 project uses Std only. Compare it to Sections 2, 3 and 6 of the [noisy W paper](https://github.com/jacobalansussman/noisy-w-triangle/blob/f1e7b91875d17177a65a4c43b978833049db63d6/paper/Noisy-W.pdf).
+## License
+
+Jacob Sussman licenses the Lean formalization and its accompanying project code in this package under the [Apache License, Version 2.0](LICENSE). This license covers code only. The manuscript license remains undecided.
+
+SPDX-License-Identifier: Apache-2.0
+
+This Lean 4.37.1 project uses Std only. Compare it to Sections 2, 3 and 6 of the [noisy W paper](https://github.com/jacobalansussman/noisy-w-triangle/blob/f1e7b91875d17177a65a4c43b978833049db63d6/paper/main.tex).
 
 ## Statement of record
 
@@ -33,13 +40,17 @@ The [clean comparison](https://github.com/jacobalansussman/noisy-w-triangle/acti
 
 ## Sources and scope
 
-The [paper](https://github.com/jacobalansussman/noisy-w-triangle/blob/f1e7b91875d17177a65a4c43b978833049db63d6/paper/Noisy-W.pdf) explains the application, including the construction of the test rows. The [reproducibility files](https://github.com/jacobalansussman/noisy-w-triangle/tree/d7c0eeb97b99999b10978b62a6676c430ca43e80/certificate) give the data and exact enumeration. The paper and executable checks are separate from this Lean development.
+The [paper](https://github.com/jacobalansussman/noisy-w-triangle/blob/f1e7b91875d17177a65a4c43b978833049db63d6/paper/main.tex) explains the application, including the construction of the test rows. The [reproducibility files](https://github.com/jacobalansussman/noisy-w-triangle/tree/d7c0eeb97b99999b10978b62a6676c430ca43e80/certificate) give the data and exact enumeration. The paper and executable checks are separate from this Lean development.
 
 This formalization covers four abstract statements only. The general exclusion theorem is conditional on the pointwise inequality, disjoint observations and the common law of the three columns. For example, the functional `Q` in `pinned_square` integrates a test on one column at fixed hidden data. Homogeneity lets us apply the functional twice to obtain a square. The functional `E` in `array_exclusion` integrates functions of the full array. Substituting each test and using additivity turns the pointwise bound into a contradiction.
 
 Jacob Sussman directed the project. OpenAI ChatGPT generated the manuscript, proof development and checks. No independent human review is claimed.
 
 ## Mathematical provenance and special cases
+
+The project used the name *recursive SAC* for a search heuristic inspired by [OpenAI’s synthetic arithmetic cohomology](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf). It led us to retain the conditional distribution of a whole six-bit column across three draws. The first draw selects the test. The other two give a square by conditional independence. No theorem of arithmetic cohomology enters the proof.
+
+The earlier linked manuscript contains the same mathematics. Section 5 and reference [9] in the local revision `Noisy-W-Jacob-Sussman-SAC-v2.pdf` record this attribution.
 
 The comparison with the three-copy visibility test and the descent argument in the paper uses Don et al., Appendices A and B. The zero-row problem comes from the lower construction of Eve and Nowicki, pages 8–10. Conditioning on a shared part and comparing two extensions uses a principle familiar from flag algebras. The causal application was also described by Gunderson, Poderini and Bravo-Hermsdorff. The README and the paper give the interpretation. The formal statements are direct algebraic abstractions of this paper's argument. They use Std only. No external proof development was imported or translated, and there is no priority claim for the general square argument.
 
