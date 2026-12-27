@@ -1,0 +1,45 @@
+GitHub Actions https://github.com/jacobalansussman/noisy-w-triangle/actions/runs/52150322621
+Source d7c0eeb97b99999b10978b62a6676c430ca43e80
+
+certificate success
+Testing v = 1233/2000
+Gram blocks 756, factor rows 48287
+Orbits 123744, group size 1296
+Maximum without Gram term 17587854555663545424
+Maximum with Gram term -212262800457744 at array 805270
+PASS: no classical binary triangle model at this visibility.
+Testing v = 3082467/5000000
+Gram blocks 756, factor rows 48287
+Orbits 123744, group size 1296
+Maximum without Gram term 43969895579554175848176
+Maximum with Gram term -4683547964560752 at array 511
+PASS: no classical binary triangle model at this visibility.
+PASS 123744 -212262800457744
+PASS 123744 -4683547964560752
+Active (plane,pin) blocks 3704
+Sum of rank lower bounds 14826
+Array orbits with forced equality 416
+
+lean (4.37.1) success
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+'NoisyW.ones_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyW.zeros_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyW.pinned_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyW.array_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+1233/2000 cases=123744 group=1296 max=-212262800457744 word=805270
+3082467/5000000 cases=123744 group=1296 max=-4683547964560752 word=511
+
+lean (4.33.1) success
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Theorems/Thm_NoisyW_array_exclusion.lean
+Theorems/Thm_NoisyW_array_exclusion.lean:7:8: warning: declaration uses `sorry`
+Theorems/Thm_NoisyW_ones_plane.lean
+Theorems/Thm_NoisyW_ones_plane.lean:6:8: warning: declaration uses `sorry`
+Theorems/Thm_NoisyW_pinned_square.lean
+Theorems/Thm_NoisyW_pinned_square.lean:7:8: warning: declaration uses `sorry`
+Theorems/Thm_NoisyW_zeros_plane.lean
+Theorems/Thm_NoisyW_zeros_plane.lean:6:8: warning: declaration uses `sorry`
+Solutions/Sol_NoisyW_array_exclusion.lean
+Solutions/Sol_NoisyW_ones_plane.lean
+Solutions/Sol_NoisyW_pinned_square.lean
+Solutions/Sol_NoisyW_zeros_plane.lean

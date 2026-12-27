@@ -1,0 +1,79 @@
+name: Check submission files
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'submissions/**'
+      - 'paper/**'
+      - '.github/workflows/packages.yml'
+permissions:
+  contents: read
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: registry-source
+          ref: 33e369f96ab4468dead3e700289e3f52f87bc1fe
+      - name: Check data, configurations and upload archives
+        run: |
+          set -eo pipefail
+          sha256sum -c submissions/SHA256SUMS
+          python3 -m pip install -q PyYAML jsonschema
+          curl --retry 3 -fsSL https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/99c678e569c7c4c0772db297c5ddd5e4c9b6322e/schema/v0.4.schema.json > "$RUNNER_TEMP/schema.json"
+          python3 - "$RUNNER_TEMP/schema.json" <<'PY'
+          import json, jsonschema, sys, zipfile, yaml
+          from pathlib import Path
+          reg = Path("registry-source")
+          meta = yaml.safe_load((reg/"formalization.yaml").read_text())
+          jsonschema.validate(meta, json.load(open(sys.argv[1])))
+          for p in reg.rglob("*.lean"):
+              assert p.read_text().startswith("module\n") and len(p.read_text().splitlines()) <= 10000
+          assert (reg/"Challenge.lean").stat().st_size <= 102400
+          assert len((reg/"Challenge.lean").read_text().splitlines()) <= 1000
+          for name in ["Solution.lean","Challenge.lean","Audit.lean","lake-manifest.json","lakefile.toml","lean-toolchain","comparator.json"]:
+              assert (reg/name).read_bytes() == Path(name).read_bytes()
+          report=json.loads((reg/"comparator-report.json").read_text())
+          assert report['judgement']=='accepted' and report['sandboxed']
+          assert len(report["report"]["kernel_reports"]) == 6
+          items=json.loads(Path('prove2me/items.json').read_text())
+          assert set(items) == set(report["report"]["config"]["theorem_names"]) == {x["declaration"] for x in meta["status"]["main_results"]}
+          for name,item in items.items():
+              suffix=name.replace('.','_')+'.lean'
+              assert (Path('prove2me/Solutions')/('Sol_'+suffix)).read_text()==item["solution"]
+              assert (Path('prove2me/Theorems')/('Thm_'+suffix)).read_text()==item["preamble"]+'\n'+item["formal_statement"]
+              assert Path('prove2me/Explanations/'+name.split('.')[-1]+'.md').read_text().strip()==item['explanation']
+          for name,directory in [('Hexagon',Path("paper")),('Prove2Me',Path('prove2me')),('Palomar-draft',reg)]:
+              with zipfile.ZipFile("submissions/Noisy-W-"+name+".zip") as z:
+                  assert z.testzip() is None
+                  filenames=set(z.namelist())
+                  expected={"main.tex"} if name=="Hexagon" else {str(p.relative_to(directory)) for p in directory.rglob("*") if p.is_file() and ".git" not in p.parts}
+                  assert filenames==expected,(filenames^expected)
+                  for p in filenames: assert z.read(p)==(directory/p).read_bytes()
+                  print(name,len(filenames),"matching files")
+          print("The proposed license is a draft. Registration still requires an approved LICENSE.")
+          PY
+      - name: Build the TeX archive without shell escape and inspect the links
+        run: |
+          set -eo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended lmodern poppler-utils
+          mkdir -p "$RUNNER_TEMP/paper"
+          unzip -q submissions/Noisy-W-Hexagon.zip -d "$RUNNER_TEMP/paper"
+          pdfinfo -url paper/Noisy-W.pdf | awk '/Annotation/{ print $3 }' | sort -u > "$RUNNER_TEMP/links"
+          cd "$RUNNER_TEMP/paper"
+          for i in 1 2 3; do
+            pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex > output.txt || { tail -60 output.txt; exit 1; }
+          done
+          if grep -E 'undefined references|undefined citations|Overfull' main.log; then exit 1; fi
+          pdfinfo -url main.pdf | awk '/Annotation/{ print $3 }' | sort -u > rebuilt
+          diff -u "$RUNNER_TEMP/links" rebuilt
+          grep -F 'jacobalansussman/noisy-w-triangle/tree/d7c0eeb97b99999b10978b62a6676c430ca43e80/certificate' rebuilt
+          grep -F 'jacobalansussman/noisy-w-triangle/blob/d7c0eeb97b99999b10978b62a6676c430ca43e80/Solution.lean' rebuilt
+          grep 'Output written' main.log
