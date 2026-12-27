@@ -1,2 +1,40 @@
-# noisy-w-triangle
-An unrestricted upper bound for noisy W in the classical binary triangle. Manuscript, integer certificate, exact checkers and Lean proofs of selected results.
+# Pinned conditional squares and equality constraints for triangle inflation
+
+**License decision pending.** The Apache-2.0 text and metadata are proposed only. No license is granted by this draft. To complete the registration snapshot after approval, rename LICENSE.proposed to LICENSE, remove this paragraph and the metadata draft comment, and pin the resulting commit.
+
+This Lean 4.37.1 project uses Std only. Compare it to Sections 2, 3 and 6 of the [noisy W paper](https://github.com/jacobalansussman/noisy-w-triangle/blob/f1e7b91875d17177a65a4c43b978833049db63d6/paper/Noisy-W.pdf).
+
+## Statement of record
+
+The application studies three observers with one bit each and three independent pairwise sources. On redrawing one source, two observers produce an entire column of responses. Given the remaining hidden data, three redraws are independent with one common law. A first column can therefore choose a function to evaluate on each of the other two. The resulting mean product is a nonnegative square. This matters in the classical triangle because treating the three columns as merely exchangeable loses constraints.
+
+* `NoisyW.pinned_square` is the one-row conditional inequality with the pin retained.
+* `NoisyW.array_exclusion` combines any finite lists of disjoint tests and pinned products. It quantifies over arbitrary expectation functionals with the displayed properties. Substituting each relabeling of a centered table and each row of a Gram factor gives the rule used for the noisy W certificate.
+* `NoisyW.ones_plane` and `NoisyW.zeros_plane` are the interpolation step in the equality obstruction. Every pair of bit strings may be used. In the first family the conditional law has two atoms with masses 1−d and d. In the second it has masses a,b,c,e on two constant atoms, a free pair, and a pair sharing the same first string. When the listed coefficients are units, zero conditional mean throughout a family forces the row to be identically zero. The same proof works for repeated positive pins.
+
+The exact statement of each hypothesis is in [Challenge.lean](Challenge.lean). The placeholders there are the questions posed to Comparator. [Solution.lean](Solution.lean) proves the same statements without importing the questions. There is no Mathlib dependency.
+
+## Boundaries
+
+This is a formalization of the separation rule and algebraic consequences of equality. The physical sampling argument, the uniform pointwise inequality for the specific integers, the source-label substitutions, the lower construction and the visibility descent are outside these four statements. Consequently the decimal upper bound is not the statement offered for registration. A separate compiled Lean executable and two other programs check the numerical inequality. None of them is trusted as an axiom of this project.
+
+## Reproduce
+
+From a clean Linux checkout with the pinned toolchain and bubblewrap, before creating any .lake directory, run
+
+```sh
+lake comparator --paranoid --json
+lake build
+lake env lean Audit.lean
+lake env leanchecker Solution
+```
+
+The [clean comparison](https://github.com/jacobalansussman/noisy-w-triangle/actions/runs/52150322621) ran before the build on a fresh checkout of the [original proof code](https://github.com/jacobalansussman/noisy-w-triangle/tree/d7c0eeb97b99999b10978b62a6676c430ca43e80). This branch isolates the same compared files for registration. The six kernel checks all passed. See [comparator-report.json](comparator-report.json). The six kernel reports concern one four-theorem proof development. They do not represent six independent assessments of the paper.
+
+## Sources and scope
+
+The [paper](https://github.com/jacobalansussman/noisy-w-triangle/blob/f1e7b91875d17177a65a4c43b978833049db63d6/paper/Noisy-W.pdf) explains the application, including the construction of the test rows. The [reproducibility files](https://github.com/jacobalansussman/noisy-w-triangle/tree/d7c0eeb97b99999b10978b62a6676c430ca43e80/certificate) give the data and exact enumeration. The paper and executable checks are separate from this Lean development.
+
+This formalization covers four abstract statements only. The general exclusion theorem is conditional on the pointwise inequality, disjoint observations and the common law of the three columns. For example, the functional `Q` in `pinned_square` integrates a test on one column at fixed hidden data. Homogeneity lets us apply the functional twice to obtain a square. The functional `E` in `array_exclusion` integrates functions of the full array. Substituting each test and using additivity turns the pointwise bound into a contradiction.
+
+Jacob Sussman directed the project. OpenAI ChatGPT generated the manuscript, proof development and checks. No independent human review is claimed.
